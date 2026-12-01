@@ -257,6 +257,12 @@
     border-radius:var(--radius); opacity:0.95; transform:scale(1.02);
   }
   .drag-source-hidden{ visibility:hidden; }
+  .edit-label{font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); margin:14px 0 8px;}
+  .time-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+  .time-grid label{display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); font-weight:600; min-width:0;}
+  .time-grid input{font-size:16px; padding:8px 6px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font-family:inherit; min-width:0; width:100%; box-sizing:border-box;}
+  .time-preview{font-size:13px; color:var(--muted); margin:10px 0 14px; min-height:18px; font-variant-numeric:tabular-nums;}
+  .time-preview.bad{color:var(--danger);}
   .workout-times{text-align:center; color:var(--muted); font-size:13px; padding:18px 8px 8px; font-variant-numeric:tabular-nums; line-height:1.5;}
   .workout-times:empty{display:none;}
   /* Long-press starts a drag on collapsed cards; stop iOS selecting text or showing the copy callout instead. */
@@ -664,7 +670,7 @@ svg .eq{color:var(--muted)}
     <span class="header-action-icon" title="Stats" onclick="showStats()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></span>
   </div>
   <div class="header-actions hidden" id="headerActions">
-    <span class="header-action-icon" title="Edit workout type" onclick="openTypeEditSheet()">✎</span>
+    <span class="header-action-icon" title="Edit workout" onclick="openTypeEditSheet()">✎</span>
   </div>
 </header>
 
@@ -672,7 +678,7 @@ svg .eq{color:var(--muted)}
 <div class="screen" id="landingScreen">
   <div id="dayList"></div>
   <div id="homeCalDock" class="home-cal-dock"></div>
-  <div class="build-label">Build 2026-12-01 · stats use the last 7 days</div>
+  <div class="build-label">Build 2026-12-01 · edit workout times</div>
 </div>
 
 <!-- STATS -->
@@ -1298,6 +1304,7 @@ function inWorkoutSession(w, now){
   return !!w.createdAt && now >= w.createdAt && now - w.createdAt <= 6*60*60*1000;
 }
 function bumpActiveUntil(w, now){
+  if(w.endEdited) return; // end time set by hand in the ✎ sheet
   if(inWorkoutSession(w, now) && !(w.activeUntil >= now)) w.activeUntil = now;
 }
 /* Warm-up / workout split. Optional workout.warmupEndedAt (ms, Nov 27): the last warm-up set checked during the
@@ -1307,11 +1314,11 @@ function bumpActiveUntil(w, now){
    Both are only recorded during the workout's session. */
 function markMainStarted(w){
   const now = Date.now();
-  if(w && !w.mainStartedAt && inWorkoutSession(w, now)) w.mainStartedAt = now;
+  if(w && !w.splitEdited && !w.mainStartedAt && inWorkoutSession(w, now)) w.mainStartedAt = now;
 }
 function markWarmupSet(w){
   const now = Date.now();
-  if(w && inWorkoutSession(w, now) && !(w.warmupEndedAt >= now)) w.warmupEndedAt = now;
+  if(w && !w.splitEdited && inWorkoutSession(w, now) && !(w.warmupEndedAt >= now)) w.warmupEndedAt = now;
 }
 // Minutes a workout took, split into warm-up and workout when mainStartedAt is known; null if it wasn't timed.
 function workoutDuration(w){
@@ -1787,34 +1794,82 @@ function openDateEditSheet(){
 
 // ✎ in the workout header: change the workout's type(s). Old type names no longer offered (e.g. plain
 // "Lower Body") still appear while selected, so they can be removed.
+/* ✎ in the workout header: edit the workout's types and its times. Times are entered as clock times on the
+   workout's date (an end or warm-up end earlier than the start means after midnight). Editing the end sets
+   endEdited and editing the warm-up end sets splitEdited, so automatic tracking (bumpActiveUntil, markWarmupSet,
+   markMainStarted, the circuit finish) leaves those times alone afterwards. */
 function openTypeEditSheet(){
   const w = getWorkout(); if(!w) return;
   const selected = new Set(w.types || []);
   const options = [...WORKOUT_TYPES, ...[...selected].filter(t=> !WORKOUT_TYPES.includes(t))];
+  const hhmm = ms=> { if(!ms) return ''; const d = new Date(ms); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+  const init = { start: hhmm(w.createdAt), split: hhmm(w.warmupEndedAt || w.mainStartedAt), end: hhmm(w.activeUntil) };
   const overlay = document.createElement('div');
   overlay.className = 'sheet-overlay';
   overlay.innerHTML = `
     <div class="sheet">
-      <h2>Edit workout type</h2>
+      <h2>Edit workout</h2>
+      <div class="edit-label">Type</div>
       <div class="type-grid">${options.map(t=>`<div class="type-chip ${selected.has(t)?'selected':''}" data-type="${escapeHtml(t)}">${escapeHtml(t)}</div>`).join('')}</div>
+      <div class="edit-label">Time</div>
+      <div class="time-grid">
+        <label>Start<input type="time" id="etStart" value="${init.start}"></label>
+        <label>Warm-up ends<input type="time" id="etSplit" value="${init.split}"></label>
+        <label>End<input type="time" id="etEnd" value="${init.end}"></label>
+      </div>
+      <div class="time-preview" id="etPreview"></div>
       <button class="btn-primary" id="saveTypesBtn">Save</button>
       <button class="btn-secondary" onclick="this.closest('.sheet-overlay').remove()">Cancel</button>
     </div>`;
   document.getElementById('modalRoot').appendChild(overlay);
   overlay.addEventListener('click', e=>{ if(e.target===overlay) overlay.remove(); });
   const saveBtn = overlay.querySelector('#saveTypesBtn');
+  const $ = id=> overlay.querySelector('#'+id);
+  // clock times -> timestamps on the workout's date; times before the start roll over to the next day
+  const read = ()=>{
+    const at = v=> { if(!v) return null; const [h,m] = v.split(':').map(Number); const d = new Date(w.date+'T00:00:00'); d.setHours(h, m, 0, 0); return d.getTime(); };
+    const start = at($('etStart').value);
+    let split = at($('etSplit').value), end = at($('etEnd').value);
+    if(start!=null){ if(end!=null && end < start) end += 86400000; if(split!=null && split < start) split += 86400000; }
+    let err = '';
+    if(start==null && ($('etSplit').value || $('etEnd').value)) err = 'Set a start time first.';
+    else if(end!=null && end - start > 6*3600000) err = 'The end is more than 6 hours after the start.';
+    else if(split!=null && end!=null && split > end) err = 'The warm-up has to end before the workout ends.';
+    return {start, split, end, err};
+  };
+  const changed = ()=> $('etStart').value!==init.start || $('etSplit').value!==init.split || $('etEnd').value!==init.end;
+  const preview = ()=>{
+    const r = read(), el = $('etPreview');
+    if(r.err){ el.textContent = r.err; el.classList.add('bad'); saveBtn.disabled = true; return; }
+    el.classList.remove('bad'); saveBtn.disabled = selected.size===0;
+    if(r.start!=null && r.end!=null){
+      const tot = Math.round((r.end - r.start)/60000);
+      el.textContent = 'Duration ' + fmtMins(tot) + (r.split!=null ? ` · ${Math.round((r.split - r.start)/60000)} min warm-up + ${fmtMins(Math.round((r.end - r.split)/60000))} workout` : '');
+    } else el.textContent = 'Set a start and end to record the duration.';
+  };
+  ['etStart','etSplit','etEnd'].forEach(id=> $(id).addEventListener('input', preview));
+  preview();
   overlay.querySelectorAll('.type-chip').forEach(chip=>{
     chip.onclick = ()=>{
       const t = chip.dataset.type;
       if(selected.has(t)){ selected.delete(t); chip.classList.remove('selected'); } else { selected.add(t); chip.classList.add('selected'); }
-      saveBtn.disabled = selected.size===0;
+      preview();
     };
   });
   saveBtn.onclick = ()=>{
     if(!selected.size) return;
+    const r = read(); if(r.err) return;
     w.types = options.filter(t=> selected.has(t)); // keep the list order
+    if(changed()){
+      if(r.start!=null) w.createdAt = r.start;
+      if($('etEnd').value!==init.end){ if(r.end!=null){ w.activeUntil = r.end; w.endEdited = true; } else { delete w.activeUntil; delete w.endEdited; } }
+      if($('etSplit').value!==init.split){
+        if(r.split!=null){ w.warmupEndedAt = r.split; } else { delete w.warmupEndedAt; delete w.mainStartedAt; }
+        w.splitEdited = true;
+      }
+    }
     saveDB(); overlay.remove(); renderWorkout();
-    showToast('Workout type: ' + w.types.join(', '));
+    showToast(changed() ? 'Workout updated' : 'Workout type: ' + w.types.join(', '));
   };
 }
 
@@ -4539,7 +4594,7 @@ function ctShowCompletion(){
   ctReleaseWakeLock();
   // A finished circuit runs the workout's session up to now, even though the timer is longer than the 25 min gap.
   const w = db.workouts.find(x=> x.id===ctSession.workoutId), now = Date.now();
-  if(w && w.activeUntil && now > w.activeUntil && now - w.activeUntil <= ctSession.schedule.totalSeconds*1000 + ACTIVE_GAP_MS){ w.activeUntil = now; saveDB(); }
+  if(w && !w.endEdited && w.activeUntil && now > w.activeUntil && now - w.activeUntil <= ctSession.schedule.totalSeconds*1000 + ACTIVE_GAP_MS){ w.activeUntil = now; saveDB(); }
   ctSession = null;
 }
 
