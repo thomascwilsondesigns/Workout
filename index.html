@@ -672,7 +672,7 @@ svg .eq{color:var(--muted)}
 <div class="screen" id="landingScreen">
   <div id="dayList"></div>
   <div id="homeCalDock" class="home-cal-dock"></div>
-  <div class="build-label">Build 2026-11-27 · sets per muscle</div>
+  <div class="build-label">Build 2026-12-01 · stats use the last 7 days</div>
 </div>
 
 <!-- STATS -->
@@ -2258,10 +2258,13 @@ function renderHistoryPane(inst, def, state){
 /* ---------------- Stats screen ---------------- */
 let statsMetric = 'volume';
 let statsMonth = null;
+/* Stats "weeks" are rolling 7-day windows ending today (today and the 6 days before), not calendar weeks.
+   weekStartStr gives the first day of the window a date falls in. */
 function weekStartStr(dateStr){
-  const d = new Date(dateStr+'T00:00:00');
-  d.setDate(d.getDate() - ((d.getDay()+6)%7)); // Monday start
-  return localDateStr(d);
+  const today = new Date(localDateStr()+'T00:00:00'), d = new Date(dateStr+'T00:00:00');
+  const back = Math.round((today - d) / 86400000); // days before today (DST-safe rounding)
+  const start = new Date(today); start.setDate(start.getDate() - 6 - 7*Math.floor(back/7));
+  return localDateStr(start);
 }
 function workoutCounts(w){
   const all = [...(w.warmup||[]), ...(w.main||[])];
@@ -2325,7 +2328,7 @@ function renderStats(){
     const o = byWeek[k] || (byWeek[k] = {workouts:0, sets:0, vol:0});
     o.workouts++; o.sets += t.sets; o.vol += t.vol;
   });
-  // last 12 weeks, oldest first
+  // last 12 rolling 7-day windows, oldest first (the current one ends today)
   const thisWeek = weekStartStr(localDateStr());
   const keys = [];
   { const d = new Date(thisWeek+'T00:00:00'); for(let i=11;i>=0;i--){ const x = new Date(d); x.setDate(x.getDate()-7*i); keys.push(localDateStr(x)); } }
@@ -2334,7 +2337,7 @@ function renderStats(){
     const o = byWeek[k] || (byWeek[k] = {workouts:0, sets:0, vol:0}); o.mins = (o.mins||0) + d.total; });
   const zero = {workouts:0, sets:0, vol:0, mins:0};
   const cur = byWeek[keys[11]] || zero, prev = byWeek[keys[10]] || zero;
-  const dlt = (a,b)=> b>0 ? ((a-b)>=0?'+':'')+Math.round((a-b)/b*100)+'% vs last wk' : 'last wk: 0';
+  const dlt = (a,b)=> b>0 ? ((a-b)>=0?'+':'')+Math.round((a-b)/b*100)+'% vs prior 7 days' : 'prior 7 days: 0';
   const mdef = {
     volume:{label:'Volume', get:o=>o.vol, fmt:v=>fmtVol(v)+' lb'},
     workouts:{label:'Workouts', get:o=>o.workouts, fmt:v=>v+(v===1?' workout':' workouts')},
@@ -2343,9 +2346,10 @@ function renderStats(){
   };
   const md = mdef[statsMetric];
   const bars = keys.map((k,i)=>{
-    const o = byWeek[k] || zero; const d = new Date(k+'T00:00:00');
-    return {value:md.get(o), cur:i===11, label:((11-i)%3===0)?(d.getMonth()+1)+'/'+d.getDate():'',
-      txt:'Week of '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' · '+md.fmt(md.get(o))};
+    const o = byWeek[k] || zero; const d = new Date(k+'T00:00:00'), e = new Date(d); e.setDate(e.getDate()+6);
+    const md2 = x=> x.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+    return {value:md.get(o), cur:i===11, label:((11-i)%3===0)?(e.getMonth()+1)+'/'+e.getDate():'',
+      txt:(i===11 ? 'Last 7 days' : md2(d)+' – '+md2(e))+' · '+md.fmt(md.get(o))};
   });
   const rid = 'statsReadout';
   // calendar
@@ -2378,7 +2382,7 @@ function renderStats(){
   const sorted = counted.map(w=>w.date).sort();
   el.innerHTML = `
     <div class="stat-cards">
-      <div class="stat-card"><div class="k">Workouts</div><div class="v">${cur.workouts}</div><div class="d">this week</div></div>
+      <div class="stat-card"><div class="k">Workouts</div><div class="v">${cur.workouts}</div><div class="d">last 7 days</div></div>
       <div class="stat-card"><div class="k">Sets</div><div class="v">${cur.sets}</div><div class="d">${dlt(cur.sets, prev.sets)}</div></div>
       <div class="stat-card"><div class="k">Volume</div><div class="v">${fmtVol(cur.vol)}</div><div class="d">${dlt(cur.vol, prev.vol)}</div></div>
     </div>
