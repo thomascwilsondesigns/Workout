@@ -678,7 +678,7 @@ svg .eq{color:var(--muted)}
 <div class="screen" id="landingScreen">
   <div id="dayList"></div>
   <div id="homeCalDock" class="home-cal-dock"></div>
-  <div class="build-label">Build 2026-12-01 · edit workout times</div>
+  <div class="build-label">Build 2026-12-01 · three new warm-ups</div>
 </div>
 
 <!-- STATS -->
@@ -970,6 +970,12 @@ const EXERCISE_ICONS = {
 "snow angels": `
 <svg viewBox="0 -1 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="eq" d="M24 4.2L24 31" stroke-width="9.5" opacity="0.6"/><path class="eq" d="M39.88 22.63L40.55 21.77L41.15 20.86L41.67 19.90L42.13 18.91L42.51 17.89L42.80 16.84L43.02 15.77L43.15 14.69L43.20 13.60L43.17 12.51L43.05 11.43L42.85 10.35L42.56 9.30L42.20 8.27L41.76 7.28L41.25 6.31L40.66 5.40L40.00 4.53L39.28 3.71L38.50 2.95" stroke-width="1.4"/><path class="eq" d="M40.65 3.41L38.50 2.95L38.85 5.12" stroke-width="1.4"/><path class="eq" d="M39.92 20.43L39.88 22.63L41.94 21.87" stroke-width="1.4"/><path class="eq" d="M8.12 22.63L7.45 21.77L6.85 20.86L6.33 19.90L5.87 18.91L5.49 17.89L5.20 16.84L4.98 15.77L4.85 14.69L4.80 13.60L4.83 12.51L4.95 11.43L5.15 10.35L5.44 9.30L5.80 8.27L6.24 7.28L6.75 6.31L7.34 5.40L8.00 4.53L8.72 3.71L9.50 2.95" stroke-width="1.4"/><path class="eq" d="M9.15 5.12L9.50 2.95L7.35 3.41" stroke-width="1.4"/><path class="eq" d="M6.06 21.87L8.12 22.63L8.08 20.43" stroke-width="1.4"/><path class="fig" d="M29.00 13.50L35.20 19.20L39.00 25.20" stroke-width="3.4" opacity="0.42"/><path class="fig" d="M26.60 27.00L29.20 36.00L29.60 44.00" stroke-width="3.6"/><path class="fig" d="M19.00 13.50L12.80 19.20L9.00 25.20" stroke-width="3.4" opacity="0.42"/><path class="fig" d="M21.40 27.00L18.80 36.00L18.40 44.00" stroke-width="3.6"/><path class="fig" d="M24.00 27.00L24.00 13.50" stroke-width="5.25"/><path class="fig" d="M29.00 13.50L19.00 13.50" stroke-width="4.25"/><path class="fig" d="M29.00 13.50L35.00 8.20L38.60 2.90" stroke-width="3.4"/><path class="fig" d="M19.00 13.50L13.00 8.20L9.40 2.90" stroke-width="3.4"/><circle class="fig" cx="24" cy="8" r="3.5" fill="currentColor" stroke="none"/></svg>`,
 
+"prone thoracic extension": `
+<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="eq" d="M3 38L45 38" stroke-width="1.29" opacity="0.55"/><path class="fig" d="M27 35.2L35.5 35.8L44 36.2" stroke-width="3.2"/><path class="fig" d="M27 35.2L15 29.5" stroke-width="4.7"/><circle class="fig" cx="11.2" cy="25.8" r="3.5" fill="currentColor" stroke="none"/><path class="fig" d="M15.4 28.2L22 29.6L28.2 31.4" stroke-width="2.4"/><path class="eq" d="M20 24L20 18M18 20L20 18L22 20" stroke-width="1.1"/></svg>`,
+"prone scapular retraction": `
+<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="eq" d="M3 38L45 38" stroke-width="1.29" opacity="0.55"/><path class="fig" d="M27 35.4L35.5 35.7L44 36" stroke-width="3.2"/><path class="fig" d="M27 35.4L15 34.8" stroke-width="4.7"/><circle class="fig" cx="10.2" cy="33.9" r="3.4" fill="currentColor" stroke="none"/><path class="fig" d="M15.6 33.6L14.2 26.4L12.6 30.6" stroke-width="2.6"/><path class="eq" d="M17.6 25.5L17.6 19.5M15.600000000000001 21.5L17.6 19.5L19.6 21.5" stroke-width="1.1"/></svg>`,
+"hanging external rotation": `
+<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="eq" d="M3 38L45 38" stroke-width="1.29" opacity="0.55"/><path class="eq" d="M6 24.6L38 24.6" stroke-width="2.36"/><path class="eq" d="M23 24.6L23 38" stroke-width="1.5"/><path class="eq" d="M34.5 24.6L34.5 38" stroke-width="1.5"/><path class="fig" d="M34 21.6L35.5 30.4L37.2 37.4L45 37.4" stroke-width="3.2"/><path class="fig" d="M34 21.6L16.5 21.4" stroke-width="4.7"/><circle class="fig" cx="11.8" cy="21.8" r="3.4" fill="currentColor" stroke="none"/><path class="fig" d="M17.5 22.6L17.8 31.2L11.6 32.4" stroke-width="2.6"/><path class="eq" d="M10.2 30.4L10.6 34.6" stroke-width="1.1"/><circle class="eq" cx="10.2" cy="30.2" r="1.2" fill="currentColor" stroke="none"/><circle class="eq" cx="10.7" cy="34.9" r="1.2" fill="currentColor" stroke="none"/><path class="eq" d="M8.4 28.4C6.4 30.6 6.6 34 8.8 36.2M7.9 34.6L8.8 36.2L10.5 35.8" stroke-width="0.9"/></svg>`,
 "foam rolling": `
 <svg viewBox="2.5 5.5 45 45" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle class="eq" cx="33" cy="36.6" r="3.4" stroke-width="1.6"/><circle class="eq" cx="33" cy="36.6" r="0.9" fill="currentColor" stroke="none"/><path class="fig" d="M5.5 39L8 31.5L11 24.5" stroke-width="3.75" opacity="0.42"/><path class="fig" d="M21 31L11 24.5" stroke-width="5.5"/><path class="fig" d="M21 31L43.5 33.6L44.4 30.4" stroke-width="3.75"/><path class="fig" d="M11 24.5L6.5 31.5L5 39" stroke-width="3.75"/><circle class="fig" cx="8.4" cy="19.6" r="4.2" fill="currentColor" stroke="none"/><path class="eq" d="M3 40.3L45 40.3" stroke-width="1.5" opacity="0.55"/></svg>`,
 
@@ -1093,7 +1099,9 @@ const EXERCISE_MUSCLES = {
   "scapular plank": {p:[], s:['abs']},
   "kettlebell windmill": {p:['obliques'], s:['fdelt','hams']},
   "eccentric sit-up": {p:['abs'], s:[]},
-  "leg raise": {p:['abs'], s:['obliques']}
+  "leg raise": {p:['abs'], s:['obliques']},
+  "prone thoracic extension": {p:['lowback'], s:['traps','back']},
+  "prone scapular retraction": {p:['traps'], s:['rdelt','back']}
 };
 function exerciseMuscles(name){ return EXERCISE_MUSCLES[(name||'').trim().toLowerCase()] || null; }
 // Sets per muscle over the last 7 days (today and the 6 days before), from checked non-W sets in the Workout
@@ -1133,6 +1141,9 @@ const EXERCISE_TAGS = {
   "floor press": ["chest", "pecs", "triceps", "push", "dumbbell"],
   "front raise": ["shoulder", "dumbbell", "serratus", "scapula", "warmup", "main"],
   "foam rolling": ["roller", "self massage", "release", "recovery", "warmup"],
+  "prone thoracic extension": ["upper back", "back", "posture", "warmup"],
+  "prone scapular retraction": ["upper back", "rhomboids", "traps", "shoulder", "posture", "warmup"],
+  "hanging external rotation": ["rotator cuff", "infraspinatus", "pendant", "shoulder", "dumbbell", "bench", "warmup"],
   "snow angels": ["foam roller", "shoulder", "chest", "pecs", "thoracic", "mobility", "warmup"],
   "glute release": ["glutes", "hips", "lacrosse ball", "lacrosse", "warmup"],
   "half-kneeling landmine press": ["shoulder", "chest", "triceps", "core", "push"],
@@ -1648,7 +1659,8 @@ const ADDITIONAL_EXERCISES = [
   "Front raise","Kickstand RDL","Pec release","Prone Y raise","Reverse fly",
   "Scapular plank","Treadmill run",
   "Foot release","Kettlebell windmill","Crossbody deadlift",
-  "Eccentric sit-up","Leg raise"
+  "Eccentric sit-up","Leg raise",
+  "Prone thoracic extension","Prone scapular retraction","Hanging external rotation"
 ];
 {
   const existingNames = new Set(db.exercises.map(e=>e.name.trim().toLowerCase()));
@@ -1674,6 +1686,21 @@ const ADDITIONAL_EXERCISES = [
     if(!def) return;
     def.links = def.links || [];
     if(!def.links.some(l=> (l.url||'').split('?')[0]===url)){ def.links.push({ url, label }); changed = true; }
+  });
+  if(changed) saveDB();
+  try { localStorage.setItem(flag, '1'); } catch(e){}
+})();
+
+(function seedExerciseLinks2(){
+  const flag = 'workoutLogSeedLinks_2026_12a';
+  try { if(localStorage.getItem(flag)==='1') return; } catch(e){ return; }
+  const url = 'https://www.instagram.com/reel/DgZhNYJSo3d/';
+  let changed = false;
+  ['Prone thoracic extension','Prone scapular retraction'].forEach(name=>{
+    const def = db.exercises.find(e=> e.name.trim().toLowerCase()===name.toLowerCase());
+    if(!def) return;
+    def.links = def.links || [];
+    if(!def.links.some(l=> (l.url||'').split('?')[0]===url)){ def.links.push({ url, label:'Instagram demo' }); changed = true; }
   });
   if(changed) saveDB();
   try { localStorage.setItem(flag, '1'); } catch(e){}
