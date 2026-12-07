@@ -678,7 +678,7 @@ svg .eq{color:var(--muted)}
 <div class="screen" id="landingScreen">
   <div id="dayList"></div>
   <div id="homeCalDock" class="home-cal-dock"></div>
-  <div class="build-label">Build 2026-12-01 · three new warm-ups</div>
+  <div class="build-label">Build 2026-12-07 · supine spinal twist</div>
 </div>
 
 <!-- STATS -->
@@ -976,6 +976,8 @@ const EXERCISE_ICONS = {
 <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="eq" d="M3 38L45 38" stroke-width="1.29" opacity="0.55"/><path class="fig" d="M27 35.4L35.5 35.7L44 36" stroke-width="3.2"/><path class="fig" d="M27 35.4L15 34.8" stroke-width="4.7"/><circle class="fig" cx="10.2" cy="33.9" r="3.4" fill="currentColor" stroke="none"/><path class="fig" d="M15.6 33.6L14.2 26.4L12.6 30.6" stroke-width="2.6"/><path class="eq" d="M17.6 25.5L17.6 19.5M15.600000000000001 21.5L17.6 19.5L19.6 21.5" stroke-width="1.1"/></svg>`,
 "hanging external rotation": `
 <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="eq" d="M3 38L45 38" stroke-width="1.29" opacity="0.55"/><path class="eq" d="M6 24.6L38 24.6" stroke-width="2.36"/><path class="eq" d="M23 24.6L23 38" stroke-width="1.5"/><path class="eq" d="M34.5 24.6L34.5 38" stroke-width="1.5"/><path class="fig" d="M34 21.6L35.5 30.4L37.2 37.4L45 37.4" stroke-width="3.2"/><path class="fig" d="M34 21.6L16.5 21.4" stroke-width="4.7"/><circle class="fig" cx="11.8" cy="21.8" r="3.4" fill="currentColor" stroke="none"/><path class="fig" d="M17.5 22.6L17.8 31.2L11.6 32.4" stroke-width="2.6"/><path class="eq" d="M10.2 30.4L10.6 34.6" stroke-width="1.1"/><circle class="eq" cx="10.2" cy="30.2" r="1.2" fill="currentColor" stroke="none"/><circle class="eq" cx="10.7" cy="34.9" r="1.2" fill="currentColor" stroke="none"/><path class="eq" d="M8.4 28.4C6.4 30.6 6.6 34 8.8 36.2M7.9 34.6L8.8 36.2L10.5 35.8" stroke-width="0.9"/></svg>`,
+"supine spinal twist": `
+<svg viewBox="4 4 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect class="eq" x="8" y="6.5" width="32" height="37" rx="3" fill="currentColor" stroke="none" opacity="0.22"/><path class="fig" d="M24 26L24 15" stroke-width="4.2"/><path class="fig" d="M27.3 15L20.7 15" stroke-width="2.4"/><path class="fig" d="M25.8 26L22.2 26" stroke-width="2.0"/><path class="fig" d="M27.3 15L33 15.4L38.6 15.8" stroke-width="2.0"/><path class="fig" d="M20.7 15L15 15.4L9.4 15.8" stroke-width="2.0"/><path class="fig" d="M22.2 26L22.6 34.5L22.8 42" stroke-width="2.0"/><path class="fig" d="M25.8 26L15.6 30.6L20.6 36.2" stroke-width="2.0"/><circle class="fig" cx="24" cy="11.4" r="2.9" fill="currentColor" stroke="none"/></svg>`,
 "foam rolling": `
 <svg viewBox="2.5 5.5 45 45" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle class="eq" cx="33" cy="36.6" r="3.4" stroke-width="1.6"/><circle class="eq" cx="33" cy="36.6" r="0.9" fill="currentColor" stroke="none"/><path class="fig" d="M5.5 39L8 31.5L11 24.5" stroke-width="3.75" opacity="0.42"/><path class="fig" d="M21 31L11 24.5" stroke-width="5.5"/><path class="fig" d="M21 31L43.5 33.6L44.4 30.4" stroke-width="3.75"/><path class="fig" d="M11 24.5L6.5 31.5L5 39" stroke-width="3.75"/><circle class="fig" cx="8.4" cy="19.6" r="4.2" fill="currentColor" stroke="none"/><path class="eq" d="M3 40.3L45 40.3" stroke-width="1.5" opacity="0.55"/></svg>`,
 
@@ -1143,6 +1145,7 @@ const EXERCISE_TAGS = {
   "foam rolling": ["roller", "self massage", "release", "recovery", "warmup"],
   "prone thoracic extension": ["upper back", "back", "posture", "warmup"],
   "prone scapular retraction": ["upper back", "rhomboids", "traps", "shoulder", "posture", "warmup"],
+  "supine spinal twist": ["back", "thoracic", "lower back", "hips", "glutes", "rotation", "stretch", "mobility", "warmup"],
   "hanging external rotation": ["rotator cuff", "infraspinatus", "pendant", "shoulder", "dumbbell", "bench", "warmup"],
   "snow angels": ["foam roller", "shoulder", "chest", "pecs", "thoracic", "mobility", "warmup"],
   "glute release": ["glutes", "hips", "lacrosse ball", "lacrosse", "warmup"],
@@ -1660,7 +1663,8 @@ const ADDITIONAL_EXERCISES = [
   "Scapular plank","Treadmill run",
   "Foot release","Kettlebell windmill","Crossbody deadlift",
   "Eccentric sit-up","Leg raise",
-  "Prone thoracic extension","Prone scapular retraction","Hanging external rotation"
+  "Prone thoracic extension","Prone scapular retraction","Hanging external rotation",
+  "Supine spinal twist"
 ];
 {
   const existingNames = new Set(db.exercises.map(e=>e.name.trim().toLowerCase()));
