@@ -678,7 +678,7 @@ svg .eq{color:var(--muted)}
 <div class="screen" id="landingScreen">
   <div id="dayList"></div>
   <div id="homeCalDock" class="home-cal-dock"></div>
-  <div class="build-label">Build 2026-12-07 · supine spinal twist</div>
+  <div class="build-label">Build 2026-12-09 · seated calf raise</div>
 </div>
 
 <!-- STATS -->
@@ -881,6 +881,8 @@ const EXERCISE_ICONS = {
 "tibialis raise": `
 <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(28.61 12.75) scale(1.3) translate(-28.61 -12.75)"><circle class="eq" cx="28.61" cy="12.75" r="2.5" fill="currentColor" stroke="none"/></g><path class="eq" d="M19.52 3L19.52 45" stroke-width="1.6"/><path class="fig" d="M23.18 26.12L20.84 12.84" stroke-width="4.24"/><path class="fig" d="M20.84 12.84L25.15 18.76L28.61 12.75" stroke-width="2.89"/><path class="fig" d="M23.18 26.12L25.19 35.54L27.19 44.96L27.83 41.95" stroke-width="2.89"/><circle class="fig" cx="20.16" cy="8.95" r="3.28" fill="currentColor" stroke="none"/><path class="eq" d="M14.96 45L33.04 45" stroke-width="1.16" opacity="0.55"/></svg>`,
 
+"seated calf raise": `
+<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="eq" d="M9 27.4L26 27.4" stroke-width="2.36"/><path class="eq" d="M11 27.4L11 42.6" stroke-width="1.5"/><path class="eq" d="M24 27.4L24 42.6" stroke-width="1.5"/><path class="eq" d="M30.4 40.8L37.6 40.8" stroke-width="2.2"/><path class="fig" d="M19.6 25.6L19.2 12.4" stroke-width="4.2"/><path class="fig" d="M19.6 25.6L31.2 25" stroke-width="2.9"/><path class="fig" d="M31.2 25L32 35.2L36.2 39.4" stroke-width="2.9"/><path class="fig" d="M19.4 13.4L24.4 19.2L29.4 22.2" stroke-width="2.3"/><path class="eq" d="M27 22.6L32.4 22.6" stroke-width="1.4"/><circle class="eq" cx="26.6" cy="22.6" r="1.5" fill="currentColor" stroke="none"/><circle class="eq" cx="32.8" cy="22.6" r="1.5" fill="currentColor" stroke="none"/><circle class="fig" cx="19.6" cy="8.6" r="3.2" fill="currentColor" stroke="none"/><path class="eq" d="M4 43L44 43" stroke-width="1.2" opacity="0.55"/></svg>`,
 "standing calf raise": `
 <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="eq" d="M18.23 45L29.77 45L29.77 40.2Z" stroke-width="1.48"/><path class="fig" d="M20.69 22.58L22.93 9.86" stroke-width="4.06"/><path class="fig" d="M22.93 9.86L22.45 16.86L21.98 23.49" stroke-width="2.77"/><path class="fig" d="M20.69 22.58L21.17 31.8L20.69 41.01L22.39 43.43" stroke-width="2.77"/><circle class="fig" cx="23.59" cy="6.14" r="3.14" fill="currentColor" stroke="none"/><path class="eq" d="M20.14 23.49L23.83 23.49" stroke-width="1.48"/><circle class="eq" cx="19.68" cy="23.49" r="1.38" fill="currentColor" stroke="none"/><circle class="eq" cx="24.29" cy="23.49" r="1.38" fill="currentColor" stroke="none"/><path class="eq" d="M16.39 45L31.61 45" stroke-width="1.11" opacity="0.55"/></svg>`,
 
@@ -1078,6 +1080,7 @@ const EXERCISE_MUSCLES = {
   "prone frog kick": {p:['glutes'], s:[]},
   "tall-kneeling hip hinge": {p:['glutes'], s:['hams']},
   "standing calf raise": {p:['calves'], s:[]},
+  "seated calf raise": {p:['calves'], s:[]},
   "biceps curl": {p:['biceps'], s:['forearms']},
   "reverse curl": {p:['forearms'], s:['biceps']},
   "triceps pushdown": {p:['triceps'], s:[]},
@@ -1177,6 +1180,7 @@ const EXERCISE_TAGS = {
   "ski pull": ["back", "triceps", "core", "cardio", "band"],
   "split squat": ["quads", "glutes", "legs", "single leg", "dumbbell"],
   "standing calf raise": ["calves", "dumbbell", "warmup"],
+  "seated calf raise": ["calves", "dumbbell", "bench", "warmup"],
   "standing chest press": ["pecs", "triceps", "shoulder", "push", "cable"],
   "standing hip internal rotation": ["glutes", "band", "mobility"],
   "standing leg curl": ["hamstrings", "legs", "cable"],
@@ -1664,7 +1668,7 @@ const ADDITIONAL_EXERCISES = [
   "Foot release","Kettlebell windmill","Crossbody deadlift",
   "Eccentric sit-up","Leg raise",
   "Prone thoracic extension","Prone scapular retraction","Hanging external rotation",
-  "Supine spinal twist"
+  "Supine spinal twist","Seated calf raise"
 ];
 {
   const existingNames = new Set(db.exercises.map(e=>e.name.trim().toLowerCase()));
