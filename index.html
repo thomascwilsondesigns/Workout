@@ -678,7 +678,7 @@ svg .eq{color:var(--muted)}
 <div class="screen" id="landingScreen">
   <div id="dayList"></div>
   <div id="homeCalDock" class="home-cal-dock"></div>
-  <div class="build-label">Build 2026-12-09 · seated calf raise</div>
+  <div class="build-label">Build 2026-12-18 · keep open card after relaunch</div>
 </div>
 
 <!-- STATS -->
@@ -1766,14 +1766,38 @@ function showLanding(){
 // Which workout was open, so a relaunch (iOS closes home-screen apps in the background) can go straight back to it.
 // View state only, under its own key; cleared when you leave the workout yourself.
 const OPEN_WORKOUT_KEY = 'workoutLogUI_openWorkout_v1';
+// It also keeps which card was open and the scroll position ({id, at, open, scroll}), so coming back after iOS closed
+// the app shows the workout just as it was left (saveWorkoutView, restoreWorkoutView).
 function rememberOpenWorkout(id){ try { id ? localStorage.setItem(OPEN_WORKOUT_KEY, JSON.stringify({ id, at: Date.now() })) : localStorage.removeItem(OPEN_WORKOUT_KEY); } catch(e){} }
+function saveWorkoutView(){
+  if(!currentWorkoutId || document.getElementById('workoutScreen').classList.contains('hidden')) return;
+  const w = getWorkout(); if(!w) return;
+  const open = [...(w.warmup||[]), ...(w.main||[])].map(i=> i.id).find(id=> !collapsedExercises.has(id)) || null;
+  try { localStorage.setItem(OPEN_WORKOUT_KEY, JSON.stringify({ id: currentWorkoutId, at: Date.now(), open, scroll: Math.round(pageScrollY()) })); } catch(e){}
+}
 function workoutToReopen(){
   try {
     const o = JSON.parse(localStorage.getItem(OPEN_WORKOUT_KEY) || 'null');
-    if(o && o.id && Date.now() - o.at < 6*3600*1000 && db.workouts.some(w=> w.id===o.id)) return o.id;
+    if(o && o.id && Date.now() - o.at < 6*3600*1000 && db.workouts.some(w=> w.id===o.id)) return o;
   } catch(e){}
   return null;
 }
+// Reopen a workout after a relaunch with its open card expanded and the page scrolled where it was.
+function restoreWorkoutView(o){
+  showWorkout(o.id);
+  const w = getWorkout();
+  if(o.open && [...(w.warmup||[]), ...(w.main||[])].some(i=> i.id===o.open)){ collapsedExercises.delete(o.open); renderWorkout(); }
+  if(o.scroll > 0){
+    const go = ()=>{ document.body.scrollTop = o.scroll; window.scrollTo(0, o.scroll); }; // the page scrolls inside body
+    requestAnimationFrame(()=> requestAnimationFrame(go)); setTimeout(go, 300); // after layout and wheels have settled
+  }
+}
+let viewSaveTimer = null;
+// html,body are height:100%, so the page usually scrolls inside body rather than the window
+function pageScrollY(){ return document.body.scrollTop || window.scrollY || 0; }
+document.addEventListener('scroll', ()=>{ clearTimeout(viewSaveTimer); viewSaveTimer = setTimeout(saveWorkoutView, 400); }, {passive:true, capture:true});
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') saveWorkoutView(); });
+window.addEventListener('pagehide', saveWorkoutView);
 function showWorkout(workoutId){
   rememberOpenWorkout(workoutId);
   openSwipeCard = null; // stale reference once we leave the landing screen
@@ -2939,6 +2963,7 @@ function renderWorkout(){
   renderWorkoutTimes(w);
   initWheels();
   wireUpExerciseDrag();
+  saveWorkoutView(); // remember the open card for a relaunch
 }
 
 // Collapsed Warmup/Workout sections are remembered per workout, across closing the workout and the app. View
@@ -4634,7 +4659,7 @@ function ctShowCompletion(){
 }
 
 /* ---------------- Init ---------------- */
-{ const reopen = workoutToReopen(); showLanding(); if(reopen) showWorkout(reopen); }
+{ const reopen = workoutToReopen(); showLanding(); if(reopen) restoreWorkoutView(reopen); }
 
 /* ---------------- Sync (private GitHub repo) ----------------
    Settings (this device only): localStorage 'workoutLogSync_v1' = {repo:'owner/name', token, path, lastSync}.
