@@ -678,7 +678,7 @@ svg .eq{color:var(--muted)}
 <div class="screen" id="landingScreen">
   <div id="dayList"></div>
   <div id="homeCalDock" class="home-cal-dock"></div>
-  <div class="build-label">Build 2026-12-19 · circuits count, cardio minutes</div>
+  <div class="build-label">Build 2026-12-19 · exercises outside the circuit</div>
 </div>
 
 <!-- STATS -->
@@ -3056,8 +3056,10 @@ function getCircuit(w){ return w.circuit || { ...CIRCUIT_DEFAULT, exercises:[] }
 function ensureCircuit(w){ if(!w.circuit) w.circuit = { ...CIRCUIT_DEFAULT, exercises:[] }; return w.circuit; }
 function renderCircuitPanel(w){
   const panel = document.getElementById('circuitPanel'), addBtn = document.getElementById('mainAddBtn');
-  if(!isCircuitWorkout(w)){ panel.classList.add('hidden'); panel.innerHTML=''; addBtn.classList.remove('hidden'); return; }
-  addBtn.classList.add('hidden'); panel.classList.remove('hidden');
+  if(!isCircuitWorkout(w)){ panel.classList.add('hidden'); panel.innerHTML=''; addBtn.classList.remove('hidden'); addBtn.textContent = '+ Add exercise'; return; }
+  // Circuit workouts: exercises outside the circuit (e.g. calf raises) get normal set cards under the circuit
+  // and count toward sets per muscle like any Workout-section exercise.
+  addBtn.classList.remove('hidden'); addBtn.textContent = '+ Add exercise outside the circuit'; panel.classList.remove('hidden');
   if(w.main.length===0) document.getElementById('mainExercises').innerHTML = '';
   const c = getCircuit(w), n = c.exercises.length;
   const rows = n===0 ? `<div style="color:var(--muted); font-size:13.5px; padding:4px 2px 8px;">No exercises added yet.</div>` :
