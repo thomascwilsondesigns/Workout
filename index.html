@@ -678,7 +678,7 @@ svg .eq{color:var(--muted)}
 <div class="screen" id="landingScreen">
   <div id="dayList"></div>
   <div id="homeCalDock" class="home-cal-dock"></div>
-  <div class="build-label">Build 2026-12-19 · exercises outside the circuit</div>
+  <div class="build-label">Build 2026-12-19 · circuit raises moved</div>
 </div>
 
 <!-- STATS -->
@@ -1711,6 +1711,34 @@ const ADDITIONAL_EXERCISES = [
     if(!def.links.some(l=> (l.url||'').split('?')[0]===url)){ def.links.push({ url, label:'Instagram demo' }); changed = true; }
   });
   if(changed) saveDB();
+  try { localStorage.setItem(flag, '1'); } catch(e){}
+})();
+
+/* Dec 2026, one-time: Circuit workouts can now hold exercises outside the circuit, so calf and tibialis raises
+   logged in their Warm-up section move to the Workout section (keeping their order and sets) and count toward
+   sets per muscle. Backs up the raw data first and changes nothing if the backup fails. Moved workouts get a
+   fresh updatedAt so the change syncs to the other copy. */
+(function moveCircuitRaises(){
+  const flag = 'workoutLogCircuitRaises_2026_12', backupKey = 'workoutLogDB_v1_backup_pre_circuit_raises_2026_12';
+  try { if(localStorage.getItem(flag)==='1') return; } catch(e){ return; }
+  const names = new Set(['standing calf raise','seated calf raise','tibialis raise']);
+  const ids = new Set(db.exercises.filter(e=> names.has(e.name.trim().toLowerCase())).map(e=> e.id));
+  const targets = db.workouts.filter(w=> (w.types||[]).includes('Circuit') && (w.warmup||[]).some(i=> ids.has(i.exerciseId)));
+  if(targets.length){
+    try {
+      const raw = localStorage.getItem(DB_KEY);
+      if(raw && !localStorage.getItem(backupKey)) localStorage.setItem(backupKey, raw);
+    } catch(e){ return; } // no backup, no changes
+    const now = Date.now();
+    targets.forEach(w=>{
+      const moving = w.warmup.filter(i=> ids.has(i.exerciseId) && !(w.main||[]).some(m=> m.exerciseId===i.exerciseId));
+      if(!moving.length) return;
+      w.warmup = w.warmup.filter(i=> !moving.includes(i));
+      w.main = [...(w.main||[]), ...moving];
+      w.updatedAt = now;
+    });
+    try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch(e){ return; }
+  }
   try { localStorage.setItem(flag, '1'); } catch(e){}
 })();
 
