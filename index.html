@@ -678,7 +678,7 @@ svg .eq{color:var(--muted)}
 <div class="screen" id="landingScreen">
   <div id="dayList"></div>
   <div id="homeCalDock" class="home-cal-dock"></div>
-  <div class="build-label">Build 2026-12-18 · faster relaunch</div>
+  <div class="build-label">Build 2026-12-19 · circuits count, cardio minutes</div>
 </div>
 
 <!-- STATS -->
@@ -1110,14 +1110,14 @@ const EXERCISE_MUSCLES = {
 };
 function exerciseMuscles(name){ return EXERCISE_MUSCLES[(name||'').trim().toLowerCase()] || null; }
 // Sets per muscle over the last 7 days (today and the 6 days before), from checked non-W sets in the Workout
-// section; Circuit workouts are left out. Returns {m:{key:{total, by:{exerciseName:sets}}}, unmapped:[names]}.
+// section (Circuit workouts included; their timer exercises have rounds, not sets). Returns {m:{key:{total, by:{exerciseName:sets}}}, unmapped:[names]}.
 function weeklyMuscleSets(){
   const today = localDateStr(), d0 = new Date(today+'T00:00:00'); d0.setDate(d0.getDate()-6);
   const from = localDateStr(d0);
   const m = {}; MUSCLES.forEach(([k])=> m[k] = {total:0, by:{}});
   const unmapped = new Set();
   db.workouts.forEach(w=>{
-    if(w.date < from || w.date > today || (w.types||[]).includes('Circuit')) return;
+    if(w.date < from || w.date > today) return;
     (w.main||[]).forEach(inst=>{
       const n = (inst.sets||[]).filter(isCounted).length;
       if(!n) return;
@@ -2530,6 +2530,30 @@ function renderStats(){
 const MUS_UNDER = '#e08a2e', MUS_OVER = '#5aa9ff', MUS_LO = 12, MUS_HI = 20;
 let openMuscle = null;
 function toggleMuscleRow(k){ openMuscle = openMuscle===k ? null : k; const el = document.getElementById('musclePanel'); if(el) el.outerHTML = musclePanelHtml(); }
+/* Cardio minutes over the same last 7 days: a Circuit workout's timer length (rounds × (work + rest)) once its
+   timer was started (mainStartedAt), plus checked Time sets (time × reps) of cardio-tagged exercises in the
+   Workout section, e.g. a steady-state treadmill run. Target 150 min a week. */
+const CARDIO_TARGET = 150;
+function weeklyCardioMinutes(){
+  const today = localDateStr(), d0 = new Date(today+'T00:00:00'); d0.setDate(d0.getDate()-6);
+  const from = localDateStr(d0), by = [];
+  const day = ds=> new Date(ds+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  db.workouts.forEach(w=>{
+    if(w.date < from || w.date > today) return;
+    const c = w.circuit;
+    if(c && w.mainStartedAt && (c.exercises||[]).length){
+      const mins = Math.round((c.rounds||0) * ((c.workSeconds||0) + (c.restSeconds||0)) / 60);
+      if(mins > 0) by.push({label: day(w.date)+' · Circuit', mins});
+    }
+    (w.main||[]).forEach(inst=>{
+      const ex = db.exercises.find(e=> e.id===inst.exerciseId);
+      if(!ex || !getExerciseTags(ex.name).includes('cardio')) return;
+      const secs = (inst.sets||[]).filter(isCounted).reduce((t,x)=> t + (x.time||0)*(x.reps||1), 0);
+      if(secs >= 60) by.push({label: day(w.date)+' · '+ex.name, mins: Math.round(secs/60)});
+    });
+  });
+  return {total: by.reduce((t,x)=> t + x.mins, 0), by};
+}
 function musclePanelHtml(){
   const {m, unmapped} = weeklyMuscleSets();
   const fmt = v=> Number.isInteger(v) ? String(v) : v.toFixed(1);
@@ -2547,8 +2571,16 @@ function musclePanelHtml(){
       <span class="mus-val">${fmt(v)}</span></button>`;
     if(openMuscle===k) rows += `<div class="mus-detail">${by.length ? by.map(([n,x])=> `${escapeHtml(n)} <b>${fmt(x)}</b>`).join(' · ') : 'No sets in the last 7 days'}</div>`;
   });
+  // Cardio: minutes instead of sets, on a 0–200 min scale with the 150 min target marked
+  const cardio = weeklyCardioMinutes(), CSCALE = 200, cp = v=> Math.min(v, CSCALE)/CSCALE*100;
+  rows += `<div class="mus-group"><i class="cat-dot" style="background:${CATEGORY_COLORS.cardio}"></i>Cardio</div>
+    <button class="mus-row ${openMuscle==='cardio'?'open':''}" onclick="toggleMuscleRow('cardio')" aria-label="Cardio: ${cardio.total} minutes, ${cardio.total>=CARDIO_TARGET?'on target':'under target'}">
+      <span class="mus-name">Minutes</span>
+      <span class="mus-track"><span class="mus-band" style="left:${cp(CARDIO_TARGET)}%;width:${100-cp(CARDIO_TARGET)}%"></span><span class="mus-bar ${cardio.total>=CARDIO_TARGET?'in':'under'}" style="width:${cp(cardio.total)}%"></span></span>
+      <span class="mus-val">${cardio.total}</span></button>`;
+  if(openMuscle==='cardio') rows += `<div class="mus-detail">${cardio.by.length ? cardio.by.map(x=> `${escapeHtml(x.label)} <b>${x.mins} min</b>`).join(' · ') : 'No cardio in the last 7 days'}</div>`;
   return `<div class="stat-panel" id="musclePanel"><h3>Sets per muscle · last 7 days</h3>
-    <div class="mus-note">Target ${MUS_LO}–${MUS_HI} sets a week. Checked Workout-section sets only; secondary muscles count ½ set. Tap a muscle for its exercises.</div>
+    <div class="mus-note">Target ${MUS_LO}–${MUS_HI} sets a week per muscle and ${CARDIO_TARGET} min of cardio. Checked Workout-section sets only; secondary muscles count ½ set. Tap a row for what counted.</div>
     <div class="mus-legend"><span><i style="background:${MUS_UNDER}"></i>Under ${MUS_LO}</span><span><i style="background:var(--sage)"></i>${MUS_LO}–${MUS_HI}</span><span><i style="background:${MUS_OVER}"></i>Over ${MUS_HI}</span></div>
     ${rows}
     ${unmapped.length ? `<div class="mus-note" style="margin-top:8px">Not counted (no muscles listed): ${unmapped.map(escapeHtml).join(', ')}</div>` : ''}
